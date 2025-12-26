@@ -1,0 +1,142 @@
+class HanoiTowers:
+    def __init__(self, n_disks=3):
+        self.n_disks = n_disks
+        self.towers = {
+            'A': list(range(n_disks, 0, -1)),
+            'B': [],
+            'C': []
+        }
+        self.moves = 0
+        
+    def display(self):
+        """Отображает текущее состояние башен в консоли"""
+        print(f"\nХод №{self.moves}")
+        print("-" * (self.n_disks * 6))
+        
+        # Создаем строки для отображения
+        for level in range(self.n_disks, 0, -1):
+            row = ""
+            for tower in ['A', 'B', 'C']:
+                if len(self.towers[tower]) >= level:
+                    disk_size = self.towers[tower][level-1]
+                    disk = "■" * (disk_size * 2 - 1)
+                    row += disk.center(self.n_disks * 2 + 1)
+                else:
+                    row += "│".center(self.n_disks * 2 + 1)
+            print(row)
+        
+        # Основания башен
+        base = "─" * (self.n_disks * 2 + 1)
+        print(f"{base} {base} {base}")
+        print(" A".center(self.n_disks * 2 + 1) + 
+              " B".center(self.n_disks * 2 + 1) + 
+              " C".center(self.n_disks * 2 + 1))
+    
+    def move_disk(self, from_tower, to_tower):
+        """Перемещает диск с одной башни на другую"""
+        if not self.towers[from_tower]:
+            print("Ошибка: Исходная башня пуста!")
+            return False
+        
+        if self.towers[to_tower] and self.towers[from_tower][-1] > self.towers[to_tower][-1]:
+            print("Ошибка: Нельзя класть больший диск на меньший!")
+            return False
+        
+        disk = self.towers[from_tower].pop()
+        self.towers[to_tower].append(disk)
+        self.moves += 1
+        return True
+    
+    def is_solved(self):
+        """Проверяет, решена ли головоломка"""
+        return len(self.towers['C']) == self.n_disks or len(self.towers['B']) == self.n_disks
+    
+    def solve_automatically(self, n=None, source='A', target='C', auxiliary='B'):
+        """Автоматически решает головоломку рекурсивно"""
+        if n is None:
+            n = self.n_disks
+        
+        if n == 1:
+            self.move_disk(source, target)
+            self.display()
+            return
+        
+        self.solve_automatically(n-1, source, auxiliary, target)
+        self.move_disk(source, target)
+        self.display()
+        self.solve_automatically(n-1, auxiliary, target, source)
+
+
+def main():
+    print("=" * 50)
+    print("ХАНОЙСКИЕ БАШНИ")
+    print("=" * 50)
+    
+    # Выбор количества дисков
+    while True:
+        try:
+            n = int(input("Введите количество дисков (от 1 до 8): "))
+            if 1 <= n <= 8:
+                break
+            print("Пожалуйста, введите число от 1 до 8")
+        except ValueError:
+            print("Пожалуйста, введите целое число")
+    
+    game = HanoiTowers(n)
+    
+    print("\nПравила:")
+    print("1. Можно перемещать только один диск за раз")
+    print("2. Можно класть диск только на пустую башню или на диск большего размера")
+    print("3. Цель - переместить все диски с башни A на башню C")
+    
+    # Выбор режима игры
+    print("\nРежимы игры:")
+    print("1. Играть самостоятельно")
+    print("2. Посмотреть автоматическое решение")
+    
+    choice = input("Выберите режим (1 или 2): ")
+    
+    if choice == '1':
+        # Ручная игра
+        game.display()
+        
+        while not game.is_solved():
+            try:
+                move = input("\nВведите ход (например, 'A C' для перемещения с A на C): ").upper().split()
+                
+                if len(move) != 2:
+                    print("Введите две буквы через пробел (A B C)")
+                    continue
+                
+                from_tower, to_tower = move[0], move[1]
+                
+                if from_tower not in 'ABC' or to_tower not in 'ABC':
+                    print("Используйте только буквы A, B, C")
+                    continue
+                
+                if game.move_disk(from_tower, to_tower):
+                    game.display()
+                else:
+                    continue
+                    
+            except KeyboardInterrupt:
+                print("\nИгра прервана")
+                break
+            except:
+                print("Некорректный ввод")
+        
+        if game.is_solved():
+            print(f"\n🎉 Поздравляем! Вы решили головоломку за {game.moves} ходов!")
+            print(f"Минимальное количество ходов: {2**n - 1}")
+    
+    elif choice == '2':
+        # Автоматическое решение
+        print("\nАвтоматическое решение:")
+        input("Нажмите Enter для начала...")
+        game.display()
+        game.solve_automatically()
+        print(f"\nРешение завершено за {game.moves} ходов!")
+
+
+if __name__ == "__main__":
+    main()
